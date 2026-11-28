@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Ρίζες · Η οικογένειά μας</title>
+<title data-title>Ρίζες · Η οικογένειά μας</title>
 <meta name="description" content="Ρίζες — Η οικογένειά μας. Δεκατρία πρόσωπα. Μια ιστορία.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🌿</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -189,12 +189,61 @@
                 width .65s cubic-bezier(.55,.06,.2,1), height .65s cubic-bezier(.55,.06,.2,1), opacity .25s ease; }
 
   .mobile #scrim { background: linear-gradient(180deg, rgba(10,6,24,.82) 0%, rgba(10,6,24,.66) 18%, rgba(10,6,24,.32) 38%, rgba(10,6,24,0) 54%, rgba(10,6,24,0) 80%, rgba(10,6,24,.22) 100%); }
+
+  /* ---------- language switch ---------- */
+  .cta-row { display: flex; align-items: center; gap: 12px; margin-top: 26px; }
+  .cta-row .cta { margin-top: 0; }
+  .lang-wrap { position: relative; }
+  .lang-btn {
+    width: 50px; height: 50px; border-radius: 50%; cursor: pointer;
+    background: rgba(12,8,26,.55); border: 1px solid rgba(255,255,255,.35); color: #fff;
+    -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+    font-family: 'Inter', sans-serif; font-size: 13px; font-weight: 500; letter-spacing: .08em;
+    display: grid; place-items: center; -webkit-tap-highlight-color: transparent;
+    transition: background .25s ease, transform .25s ease;
+  }
+  .lang-btn:hover { background: rgba(12,8,26,.75); transform: translateY(-2px); }
+  .lang-menu {
+    position: absolute; top: calc(100% + 8px); inset-inline-start: 0; z-index: 80; min-width: 150px;
+    display: flex; flex-direction: column; padding: 6px; gap: 2px;
+    background: rgba(12,8,26,.82); border: 1px solid rgba(255,255,255,.3); border-radius: 18px;
+    -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  }
+  .lang-menu[hidden] { display: none; }
+  .lang-menu button {
+    display: flex; align-items: center; gap: 10px; text-align: start; cursor: pointer;
+    background: transparent; border: 0; color: #fff; font-size: 14px; padding: 10px 12px; border-radius: 12px;
+    font-family: 'Inter', 'Cairo', sans-serif;
+  }
+  .lang-menu button b { font-weight: 600; letter-spacing: .08em; font-size: 12px; width: 24px; opacity: .8; }
+  .lang-menu button:hover, .lang-menu button.on { background: rgba(255,255,255,.16); }
+  .lang-wrap.light .lang-btn { background: #fff; color: #14102a; border-color: #e4ddd2; -webkit-backdrop-filter: none; backdrop-filter: none; width: 42px; height: 42px; font-size: 12px; }
+  .lang-wrap.light .lang-btn:hover { background: #f4efe7; }
+  .lang-wrap.light .lang-menu { background: #fff; border-color: #e4ddd2; box-shadow: 0 10px 30px rgba(20,16,42,.15); inset-inline-start: auto; inset-inline-end: 0; }
+  .lang-wrap.light .lang-menu button { color: #14102a; }
+  .lang-wrap.light .lang-menu button:hover, .lang-wrap.light .lang-menu button.on { background: #f4efe7; }
+  .d-right { display: inline-flex; align-items: center; gap: 14px; }
+  .intro.mini > *:not(.cta-row) { display: none; }
+  .intro.mini .cta { display: none; }
+  .intro.mini { top: 70px; }
+
+  /* Arabic: right-to-left text, Cairo, no letter-spacing; the scene itself is never mirrored */
+  html[dir="rtl"] .intro { left: auto; right: clamp(20px, 4.5vw, 60px); text-align: right; }
+  html[dir="rtl"] .topbar, html[dir="rtl"] .d-topbar, html[dir="rtl"] .scene-foot { direction: rtl; }
+  html[dir="rtl"] #back svg { transform: scaleX(-1); }
+  html[dir="rtl"] .rule { margin-left: auto; margin-right: 0; }
+  html[dir="rtl"] .d-stage { direction: ltr; }
+  html[lang="ar"] .title, html[lang="ar"] .subtitle, html[lang="ar"] .brand span, html[lang="ar"] .d-brand, html[lang="ar"] .ld-brand, html[lang="ar"] #dname { font-family: 'Cairo', sans-serif; font-style: normal; }
+  html[lang="ar"] .eyebrow, html[lang="ar"] .navlink, html[lang="ar"] .foot, html[lang="ar"] .scene-foot, html[lang="ar"] .tagline { letter-spacing: 0; text-transform: none; font-family: 'Cairo', sans-serif; }
+  html[lang="ar"] .title { line-height: 1.25; }
+  html[lang="ar"] .cta, html[lang="ar"] #back { font-family: 'Cairo', sans-serif; }
   @media (max-width: 760px) {
     .intro { top: clamp(64px, 10vh, 96px); max-width: 84vw; }
     .foot, .scene-foot { display: none; }
     .navlink { font-size: 11.5px; letter-spacing: .1em; }
     .brand span { font-size: 20px; }
     .cta { padding-right: 18px; }
+    .cta-row { gap: 10px; }
   }
   @media (max-width: 760px) and (orientation: portrait) {
     .d-stage { flex-direction: column; justify-content: center; gap: 2.5vh; padding: 84px 22px 28px; }
@@ -204,7 +253,7 @@
   }
   @media (max-height: 500px) and (orientation: landscape) {
     .intro { top: 62px; max-width: 46vw; }
-    .eyebrow { margin-bottom: 6px; } .rule { margin: 10px 0; } .cta { margin-top: 12px; } .foot { display: none; }
+    .eyebrow { margin-bottom: 6px; } .rule { margin: 10px 0; } .cta-row { margin-top: 12px; } .foot { display: none; }
     .title { font-size: 40px; } .subtitle { font-size: 20px; }
     .d-stage { padding: 62px 40px 16px; gap: 40px; }
     .d-imgwrap { width: 34vw; height: 72vh; height: 72dvh; }
@@ -213,7 +262,7 @@
 </style>
 </head>
 <body>
-  <div id="loader"><div><div class="ld-brand">Ρίζες.</div><div class="ld-bar"><span></span></div></div></div>
+  <div id="loader"><div><div class="ld-brand" data-i18n="brand">Ρίζες.</div><div class="ld-bar"><span></span></div></div></div>
   <div id="stage">
     <div id="scenewrap">
      
@@ -232,31 +281,41 @@
           <path d="M4 20C4 12 10 5 20 4c-.5 9-6 15.5-14 15.5" stroke="#fff" stroke-width="1.4" stroke-linecap="round"/>
           <path d="M6.5 17.5C9 14 12.5 10.5 17 8" stroke="#fff" stroke-width="1.1" stroke-linecap="round"/>
         </svg>
-        <span>Ρίζες.</span>
+        <span data-i18n="brand">Ρίζες.</span>
       </a>
-      <nav><a class="navlink" href="#">Η οικογένειά μας</a></nav>
+      <nav><a class="navlink" href="#" data-i18n="subtitle">Η οικογένειά μας</a></nav>
     </header>
 
     <main class="intro">
-      <p class="eyebrow"><span class="spark">✦</span> ΕΝΑ ΤΑΞΙΔΙ ΣΤΙΣ ΓΕΝΙΕΣ</p>
-      <h1 class="title">Ρίζες.</h1>
-      <p class="subtitle">Η οικογένειά μας</p>
+      <p class="eyebrow"><span class="spark">✦</span> <span data-i18n="eyebrow">ΕΝΑ ΤΑΞΙΔΙ ΣΤΙΣ ΓΕΝΙΕΣ</span></p>
+      <h1 class="title" data-i18n="brand">Ρίζες.</h1>
+      <p class="subtitle" data-i18n="subtitle">Η οικογένειά μας</p>
       <hr class="rule">
-      <p class="tagline">Δεκατρία πρόσωπα. Μια ιστορία.</p>
-      <button class="cta" type="button" id="ctaBtn" aria-label="Γνωρίστε την οικογένεια">
+      <p class="tagline" data-i18n="tagline">Δεκατρία πρόσωπα. Μια ιστορία.</p>
+      <div class="cta-row">
+      <button class="cta" type="button" id="ctaBtn">
         <span class="cta-circle">
           <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
             <path d="M12 4v13m0 0l-5-5m5 5l5-5" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
           </svg>
         </span>
-        <span class="cta-label">Γνωρίστε την οικογένεια</span>
+        <span class="cta-label" data-i18n="cta">Γνωρίστε την οικογένεια</span>
       </button>
-      <p class="foot">Η ιστορία μας αρχίζει εδώ.</p>
+      <div class="lang-wrap">
+        <button class="lang-btn" type="button" aria-haspopup="true" aria-expanded="false" data-lang-btn><span data-lang-code>EL</span></button>
+        <div class="lang-menu" role="menu" hidden>
+          <button type="button" role="menuitem" data-l="el"><b>EL</b> Ελληνικά</button>
+          <button type="button" role="menuitem" data-l="ar"><b>AR</b> العربية</button>
+          <button type="button" role="menuitem" data-l="en"><b>EN</b> English</button>
+        </div>
+      </div>
+      </div>
+      <p class="foot" data-i18n="foot">Η ιστορία μας αρχίζει εδώ.</p>
     </main>
 
     <div class="scene-foot">
-      <span>Η ΙΣΤΟΡΙΑ ΜΑΣ ΑΡΧΙΖΕΙ ΕΔΩ</span>
-      <span>ΡΟΜΠΙΝΣΟΝ</span>
+      <span data-i18n="sceneFoot">Η ΙΣΤΟΡΙΑ ΜΑΣ ΑΡΧΙΖΕΙ ΕΔΩ</span>
+      <span data-i18n="family">ΡΟΜΠΙΝΣΟΝ</span>
     </div>
   </div>
 
@@ -264,9 +323,17 @@
     <div class="d-topbar">
       <a id="back" href="#" role="button">
         <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M15 5l-7 7 7 7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        <span>Επιστροφή</span>
+        <span data-i18n="back">Επιστροφή</span>
       </a>
-      <span class="d-brand">Ρίζες.</span>
+      <span class="d-right"><span class="d-brand" data-i18n="brand">Ρίζες.</span>
+      <div class="lang-wrap light">
+        <button class="lang-btn" type="button" aria-haspopup="true" aria-expanded="false" data-lang-btn><span data-lang-code>EL</span></button>
+        <div class="lang-menu" role="menu" hidden>
+          <button type="button" role="menuitem" data-l="el"><b>EL</b> Ελληνικά</button>
+          <button type="button" role="menuitem" data-l="ar"><b>AR</b> العربية</button>
+          <button type="button" role="menuitem" data-l="en"><b>EN</b> English</button>
+        </div>
+      </div></span>
     </div>
     <div class="d-stage" id="dstage">
       <div class="d-imgwrap"><img id="dimg" alt=""></div>
@@ -528,7 +595,7 @@ function fillDetail(p) {
   dimg.onload = null;
   dimg.src = p.detailSrc || p.src;
   dimg.alt = p.egy;
-  dname.textContent = p.greek;
+  dname.textContent = relTitle(p); dname.dir = LANG === 'ar' ? 'rtl' : 'ltr';
   dsub.textContent = p.egy;
 }
 function openPerson(p, instant) {
@@ -622,12 +689,71 @@ back.addEventListener('click', (e) => {
   e.preventDefault();
   if (personFromHash()) location.hash = '';
 });
-document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && current) back.click(); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && current && !document.querySelector('.lang-menu:not([hidden])')) back.click(); });
+
+/* ---------- languages: Greek (default), Arabic, English ---------- */
+const I18N = {
+  el: { brand: 'Ρίζες.', subtitle: 'Η οικογένειά μας', eyebrow: 'ΕΝΑ ΤΑΞΙΔΙ ΣΤΙΣ ΓΕΝΙΕΣ', tagline: 'Δεκατρία πρόσωπα. Μια ιστορία.',
+        cta: 'Γνωρίστε την οικογένεια', foot: 'Η ιστορία μας αρχίζει εδώ.', sceneFoot: 'Η ΙΣΤΟΡΙΑ ΜΑΣ ΑΡΧΙΖΕΙ ΕΔΩ', family: 'ΡΟΜΠΙΝΣΟΝ',
+        back: 'Επιστροφή', title: 'Ρίζες · Η οικογένειά μας', dialog: 'Λεπτομέρειες μέλους', lang: 'Γλώσσα' },
+  ar: { brand: 'جذور.', subtitle: 'عائلتنا', eyebrow: 'رحلة عبر الأجيال', tagline: 'ثلاثة عشر شخصًا. حكاية واحدة.',
+        cta: 'تعرّف على العائلة', foot: 'حكايتنا تبدأ هنا.', sceneFoot: 'حكايتنا تبدأ هنا', family: 'عائلة روبنسون',
+        back: 'رجوع', title: 'جذور · عائلتنا', dialog: 'تفاصيل الفرد', lang: 'اللغة' },
+  en: { brand: 'Roots.', subtitle: 'Our family', eyebrow: 'A JOURNEY THROUGH GENERATIONS', tagline: 'Thirteen people. One story.',
+        cta: 'Meet the family', foot: 'Our story begins here.', sceneFoot: 'OUR STORY BEGINS HERE', family: 'THE ROBINSONS',
+        back: 'Back', title: 'Roots · Our family', dialog: 'Family member details', lang: 'Language' }
+};
+/* relationship titles, keyed by the Greek title already used on the site */
+const REL = {
+  'ο γιος': { en: 'The son', ar: 'الابن' },
+  'ο πατέρας': { en: 'The father', ar: 'الأب' },
+  'η μητέρα': { en: 'The mother', ar: 'الأم' },
+  'ο παππούς': { en: 'The grandfather', ar: 'الجد' },
+  'η γιαγιά': { en: 'The grandmother', ar: 'الجدة' },
+  'ο θείος': { en: 'The uncle', ar: 'العم' },
+  'ο αδελφός του παππού': { en: "The grandfather's brother", ar: 'أخو الجد' },
+  'η σύζυγος του αδελφού του παππού': { en: "The grandfather's brother's wife", ar: 'زوجة أخي الجد' },
+  'η ξαδέλφη του πατέρα': { en: "The father's cousin", ar: 'ابنة عم الأب' },
+  'ο ξάδελφος του πατέρα': { en: "The father's cousin", ar: 'ابن عم الأب' }
+};
+let LANG = 'el';
+try { const sv = localStorage.getItem('robinsons-lang'); if (I18N[sv]) LANG = sv; } catch (e) {}
+function relTitle(p) { return LANG === 'el' ? p.greek : ((REL[p.greek] || {})[LANG] || p.greek); }
+function applyLang() {
+  const t = I18N[LANG], de = document.documentElement;
+  de.lang = LANG; de.dir = LANG === 'ar' ? 'rtl' : 'ltr';
+  document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t[el.dataset.i18n]; });
+  document.title = t.title;
+  document.querySelectorAll('[data-lang-code]').forEach(el => { el.textContent = LANG.toUpperCase(); });
+  document.querySelectorAll('[data-lang-btn]').forEach(el => el.setAttribute('aria-label', t.lang));
+  document.querySelectorAll('.lang-menu button').forEach(b => b.classList.toggle('on', b.dataset.l === LANG));
+  detail.setAttribute('aria-label', t.dialog);
+  const cl = ctaBtn.querySelector('.cta-label'); ctaBtn.setAttribute('aria-label', t.cta);
+  Object.keys(hotspots).forEach(id => { const p = byId[id]; hotspots[id].setAttribute('aria-label', relTitle(p) + ' · ' + p.egy); });
+  if (current) { dname.textContent = relTitle(current); dname.dir = LANG === 'ar' ? 'rtl' : 'ltr'; }
+  layoutScene();
+}
+function setLang(l) {
+  if (!I18N[l]) return;
+  LANG = l;
+  try { localStorage.setItem('robinsons-lang', l); } catch (e) {}
+  applyLang();
+}
+function closeMenus() { document.querySelectorAll('.lang-menu').forEach(m => { m.hidden = true; }); document.querySelectorAll('[data-lang-btn]').forEach(b => b.setAttribute('aria-expanded', 'false')); }
+document.querySelectorAll('.lang-wrap').forEach(w => {
+  const btn = w.querySelector('[data-lang-btn]'), menu = w.querySelector('.lang-menu');
+  btn.addEventListener('click', (e) => { e.stopPropagation(); const open = menu.hidden; closeMenus(); menu.hidden = !open; btn.setAttribute('aria-expanded', String(open)); });
+  menu.querySelectorAll('button').forEach(b => b.addEventListener('click', (e) => { e.stopPropagation(); setLang(b.dataset.l); closeMenus(); }));
+});
+document.addEventListener('click', closeMenus);
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeMenus(); }, true);
+
 ctaBtn.addEventListener('click', () => {
   stage.classList.add('leaving');
-  setTimeout(() => { stage.classList.remove('leaving'); document.querySelector('.intro').style.display = 'none'; }, 520);
+  setTimeout(() => { stage.classList.remove('leaving'); document.querySelector('.intro').classList.add('mini'); }, 520);
 });
 
+applyLang();
 if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 window.addEventListener('resize', () => { layoutScene(); if (current && !flying) { /* keep layout sane on rotate */ } });
 window.addEventListener('orientationchange', () => setTimeout(layoutScene, 250));
