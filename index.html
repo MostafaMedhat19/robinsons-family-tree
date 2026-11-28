@@ -14,6 +14,18 @@
   html, body { height: 100%; }
   body { font-family: 'Inter', system-ui, sans-serif; color: #fff; background: #f7f3ec; }
 
+  /* ================= loader ================= */
+  #loader {
+    position: fixed; inset: 0; z-index: 200;
+    background: #f7f3ec; display: grid; place-items: center;
+    transition: opacity .55s ease; 
+  }
+  #loader.done { opacity: 0; pointer-events: none; }
+  .ld-brand { font-family: 'Cormorant Garamond', serif; font-size: 30px; font-weight: 600; color: #14102a; letter-spacing: .04em; }
+  .ld-bar { width: 96px; height: 2px; background: rgba(20,16,42,.14); margin: 16px auto 0; overflow: hidden; }
+  .ld-bar span { display: block; width: 40%; height: 100%; background: #c9a24d; animation: ldSlide 1.1s ease-in-out infinite; }
+  @keyframes ldSlide { 0% { transform: translateX(-100%);} 100% { transform: translateX(250%);} }
+
   /* ================= hero stage ================= */
   #stage {
     position: relative;
@@ -191,9 +203,12 @@
 </style>
 </head>
 <body>
+  <div id="loader"><div><div class="ld-brand">Ρίζες.</div><div class="ld-bar"><span></span></div></div></div>
   <div id="stage">
     <div id="scene">
-      <img id="bg" src="Grand%20Robinson%20Entrance%20Staircase.png" alt="Το σπίτι της οικογένειας Ρόμπινσον">
+      <img id="bg" src="https://wsrv.nl/?url=https%3A%2F%2Fmostafamedhat19.github.io%2Frobinsons-family-tree%2FGrand%2520Robinson%2520Entrance%2520Staircase.png&amp;w=1920&amp;output=webp&amp;q=85"
+           data-orig="Grand%20Robinson%20Entrance%20Staircase.png"
+           fetchpriority="high" decoding="async" alt="Το σπίτι της οικογένειας Ρόμπινσον">
       <div id="scrim"></div>
       <div id="chars"></div>
       <div id="hots"></div>
@@ -269,7 +284,7 @@ const PEOPLE = [
   { id: 'fritz',    src: 'Playful%20Puppet%20Presentation%20(1).png', greek: 'ο αδελφός του παππού',                 egy: 'فريد',      x: 52.0, base: 24.8, h: 40.5, z: 3,
     subRect: { x: 0.28, y: 0.20, w: 0.72, h: 0.80 } },
   { id: 'petunia',  src: 'Playful%20Puppet%20Presentation%20(1).png', greek: 'η σύζυγος του αδελφού του παππού',     egy: 'سونيا',     x: 52.0, base: 24.8, h: 40.5, z: 4, sharesImg: 'fritz',
-    detailSrc: 'sonia.png',
+    detailSrc: 'ChatGPT%20Image%20Nov%2028%2C%202026%2C%2009_50_36%20PM.png',
     subRect: { x: 0.00, y: 0.00, w: 0.56, h: 0.40 } },
   { id: 'joe',      src: 'Chubby%20Character%20in%20Futuristic%20Armchair.png',           greek: 'ο αδελφός του παππού',                 egy: 'جو',        x: 37.4, base: 27.2, h: 25.1, z: 5 },
   { id: 'billie',   src: 'Gemini_Generated_Image_4qamdc4qamdc4qam.png',        greek: 'η σύζυγος του αδελφού του παππού',     egy: 'طنط بيسة',  x: 46.6, base: 24.8, h: 31.7, z: 4 },
@@ -317,12 +332,38 @@ function charBox(p) {
   const wPx = hPx * ar;
   return { w: wPx, h: hPx, left: (p.x / 100 * sw) - wPx / 2, bottom: p.base / 100 * sh };
 }
+/* ---------- stage images: display-size derivatives, originals as fallback ---------- */
+const FAST_H = 760;
+function fastSrc(src) {
+  const abs = new URL(src, location.href).href;
+  return 'https://wsrv.nl/?url=' + encodeURIComponent(abs) + '&h=' + FAST_H + '&output=webp&q=82&we';
+}
+const loaderEl = document.getElementById('loader');
+let pending = 1, settled = false;
+function settle() {
+  pending--;
+  if (pending <= 0 && !settled) { settled = true; loaderEl.classList.add('done'); }
+}
+setTimeout(() => { if (!settled) { settled = true; loaderEl.classList.add('done'); } }, 6000);
+const bgEl = document.getElementById('bg');
+bgEl.addEventListener('load', settle);
+bgEl.addEventListener('error', () => { bgEl.src = bgEl.dataset.orig; settle(); });
+if (bgEl.complete && bgEl.naturalWidth) settle();
+
 const charEls = {}, hotspots = {};
 RENDERED.forEach(p => {
   const c = document.createElement('div');
   c.className = 'char'; c.dataset.id = p.id;
   const im = document.createElement('img');
-  im.src = p.src; im.alt = ''; im.draggable = false;
+  im.decoding = 'async';
+  im.alt = ''; im.draggable = false;
+  im.onload = settle;
+  im.onerror = () => {
+    if (im.getAttribute('src') !== p.src) im.src = p.src;   /* derivative failed -> original */
+    else settle();
+  };
+  pending++;
+  im.src = fastSrc(p.src);
   c.appendChild(im);
   charsEl.appendChild(c);
   charEls[p.id] = c;
@@ -387,7 +428,7 @@ RENDERED.forEach(p => {
     catch (e) { alphaMaps[p.id] = undefined; }
   };
   im.onerror = () => { alphaMaps[p.id] = undefined; };
-  im.src = p.src;
+  im.src = fastSrc(p.src);
 });
 function alphaHit(p, r, x, y) {
   const ownerId = p.sharesImg || p.id;
@@ -450,7 +491,7 @@ function openPerson(p) {
   /* scroll to the white section, character flies down with it */
   detail.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
-  flyer.src = dsrc;
+  flyer.src = fastSrc(dsrc);
   flyer.style.display = 'block';
   flyer.style.transition = 'none';
   flyer.style.top = from.top + 'px'; flyer.style.left = from.left + 'px';
