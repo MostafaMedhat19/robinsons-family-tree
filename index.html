@@ -193,7 +193,7 @@
 <body>
   <div id="stage">
     <div id="scene">
-      <img id="bg" src="backdrop.png" alt="Το σπίτι της οικογένειας Ρόμπινσον">
+      <img id="bg" src="Grand%20Robinson%20Entrance%20Staircase.png" alt="Το σπίτι της οικογένειας Ρόμπινσον">
       <div id="scrim"></div>
       <div id="chars"></div>
       <div id="hots"></div>
@@ -259,23 +259,23 @@ const BG_W = 1672, BG_H = 941;
    base: bottom % of scene where the feet rest
    h: height as % of scene height, ar: natural aspect (w/h) */
 const PEOPLE = [
-  { id: 'wilbur',   src: 'wilbur.png',        greek: 'ο γιος',                               egy: 'وائل',      x: 49.5, base: 3.5,  h: 30,   z: 10, },
-  { id: 'lewis',    src: 'lewis.png',         greek: 'ο πατέρας',                            egy: 'لمض',       x: 35.0, base: 14.2, h: 33,   z: 8 },
-  { id: 'franny',   src: 'franny.png',        greek: 'η μητέρα',                             egy: 'فريدة',     x: 57.5, base: 12.5, h: 32,   z: 8 },
-  { id: 'bud',      src: 'bud.png',           greek: 'ο παππούς',                            egy: 'جدو بكر',   x: 62.9, base: 31.5, h: 27,   z: 2 },
-  { id: 'lucille',  src: 'lucille.png',       greek: 'η γιαγιά',                             egy: 'لوسي',      x: 57.3, base: 30.7, h: 25,   z: 2, },
-  { id: 'art',      src: 'art.png',           greek: 'ο θείος',                              egy: 'عمو فخر',   x: 64.1, base: 11.6, h: 34.7, z: 8 },
-  { id: 'gaston',   src: 'gaston.png',        greek: 'ο θείος',                              egy: 'جمجم',      x: 69.9, base: 12.5, h: 35.5, z: 8, },
-  { id: 'fritz',    src: 'fritz-petunia.png', greek: 'ο αδελφός του παππού',                 egy: 'فريد',      x: 52.0, base: 27.2, h: 35.5, z: 3,
+  { id: 'wilbur',   src: 'Gemini_Generated_Image_so8l6gso8l6gso8l.png',        greek: 'ο γιος',                               egy: 'وائل',      x: 49.5, base: 3.5,  h: 30,   z: 10, },
+  { id: 'lewis',    src: 'Gemini_Generated_Image_9k4sa19k4sa19k4s.png',         greek: 'ο πατέρας',                            egy: 'لمض',       x: 35.0, base: 14.2, h: 33,   z: 8 },
+  { id: 'franny',   src: 'Gemini_Generated_Image_6lhu816lhu816lhu.png',        greek: 'η μητέρα',                             egy: 'فريدة',     x: 57.5, base: 12.5, h: 32,   z: 8 },
+  { id: 'bud',      src: 'Gemini_Generated_Image_xrwou5xrwou5xrwo.png',           greek: 'ο παππούς',                            egy: 'جدو بكر',   x: 62.9, base: 31.5, h: 27,   z: 2 },
+  { id: 'lucille',  src: 'Gemini_Generated_Image_npwtfvnpwtfvnpwt.png',       greek: 'η γιαγιά',                             egy: 'لوسي',      x: 57.3, base: 30.7, h: 25,   z: 2, },
+  { id: 'art',      src: 'Gemini_Generated_Image_i0akqvi0akqvi0ak.png',           greek: 'ο θείος',                              egy: 'عمو فخر',   x: 64.1, base: 11.6, h: 34.7, z: 8 },
+  { id: 'gaston',   src: 'Gemini_Generated_Image_k4dxx2k4dxx2k4dx.png',        greek: 'ο θείος',                              egy: 'جمجم',      x: 69.9, base: 12.5, h: 35.5, z: 8, },
+  { id: 'fritz',    src: 'Playful%20Puppet%20Presentation%20(1).png', greek: 'ο αδελφός του παππού',                 egy: 'فريد',      x: 52.0, base: 27.2, h: 35.5, z: 3,
     subRect: { x: 0.28, y: 0.20, w: 0.72, h: 0.80 } },
-  { id: 'petunia',  src: 'fritz-petunia.png', greek: 'η σύζυγος του αδελφού του παππού',     egy: 'سونيا',     x: 52.0, base: 27.2, h: 35.5, z: 4, sharesImg: 'fritz',
+  { id: 'petunia',  src: 'Playful%20Puppet%20Presentation%20(1).png', greek: 'η σύζυγος του αδελφού του παππού',     egy: 'سونيا',     x: 52.0, base: 27.2, h: 35.5, z: 4, sharesImg: 'fritz',
     subRect: { x: 0.00, y: 0.00, w: 0.56, h: 0.40 } },
-  { id: 'joe',      src: 'joe.png',           greek: 'ο αδελφός του παππού',                 egy: 'جو',        x: 37.4, base: 29.8, h: 22.6, z: 5 },
-  { id: 'billie',   src: 'billie.png',        greek: 'η σύζυγος του αδελφού του παππού',     egy: 'طنط بيسة',  x: 46.6, base: 26.3, h: 27.8, z: 4 },
-  { id: 'tallulah', src: 'tallulah.png',      greek: 'η ξαδέλφη του πατέρα',                 egy: 'تالولا',    x: 22.3, base: 15.1, h: 35.5, z: 8 },
-  { id: 'laszlo',   src: 'laszlo.png',        greek: 'ο ξάδελφος του πατέρα',                egy: 'لازلو',     x: 27.7, base: 17,   h: 39.7, z: 8 }
+  { id: 'joe',      src: 'Chubby%20Character%20in%20Futuristic%20Armchair.png',           greek: 'ο αδελφός του παππού',                 egy: 'جو',        x: 37.4, base: 29.8, h: 22.6, z: 5 },
+  { id: 'billie',   src: 'Gemini_Generated_Image_4qamdc4qamdc4qam.png',        greek: 'η σύζυγος του αδελφού του παππού',     egy: 'طنط بيسة',  x: 46.6, base: 26.3, h: 27.8, z: 4 },
+  { id: 'tallulah', src: 'Gemini_Generated_Image_5z234x5z234x5z23.png',      greek: 'η ξαδέλφη του πατέρα',                 egy: 'تالولا',    x: 22.3, base: 15.1, h: 35.5, z: 8 },
+  { id: 'laszlo',   src: 'Gemini_Generated_Image_8txtdt8txtdt8txt.png',        greek: 'ο ξάδελφος του πατέρα',                egy: 'لازلو',     x: 27.7, base: 17,   h: 39.7, z: 8 }
 ];
-const NATURAL_AR = { 'fritz-petunia': 904/1740, 'joe': 1199/1312 };
+const NATURAL_AR = { fritz: 904/1740, petunia: 904/1740, joe: 1199/1312 };
 const DEFAULT_AR = 1344/3168;
 
 const stage  = document.getElementById('stage');
@@ -311,7 +311,7 @@ function sizeScale() {
 }
 function charBox(p) {
   const sw = scene.clientWidth, sh = scene.clientHeight;
-  const ar = NATURAL_AR[p.src.split('/').pop().replace('.png','')] || DEFAULT_AR;
+  const ar = NATURAL_AR[p.id] || DEFAULT_AR;
   const hPx = p.h / 100 * sh * sizeScale();
   const wPx = hPx * ar;
   return { w: wPx, h: hPx, left: (p.x / 100 * sw) - wPx / 2, bottom: p.base / 100 * sh };
