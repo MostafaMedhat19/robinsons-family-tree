@@ -241,6 +241,48 @@
   .d-right { display: inline-flex; align-items: center; gap: 14px; }
   .intro.mini > *:not(.cta-row) { display: none; }
   .intro.mini .cta { display: none; }
+
+  /* ================= cinema + thank-you ================= */
+  #cinema {
+    position: fixed; inset: 0; z-index: 300; background: #000;
+    display: grid; place-items: center;
+    opacity: 0; visibility: hidden; transition: opacity .55s ease, visibility 0s linear .55s;
+  }
+  #cinema.on { opacity: 1; visibility: visible; transition: opacity .55s ease; }
+  #cinema video { width: 100%; height: 100%; object-fit: contain; opacity: 0; transition: opacity .9s ease .2s; background: #000; }
+  #cinema.playing video { opacity: 1; }
+  .cine-load { position: absolute; left: 50%; bottom: 46px; transform: translateX(-50%); width: 96px; height: 2px; background: rgba(255,255,255,.18); overflow: hidden; }
+  .cine-load span { display: block; width: 40%; height: 100%; background: #c9a24d; animation: ldSlide 1.1s ease-in-out infinite; }
+  #cinema.playing .cine-load { display: none; }
+  .cine-x {
+    position: absolute; top: calc(14px + env(safe-area-inset-top, 0px)); inset-inline-end: 16px;
+    width: 38px; height: 38px; border-radius: 50%; border: 1px solid rgba(255,255,255,.35);
+    background: rgba(12,8,26,.55); color: #fff; font-size: 19px; line-height: 1; cursor: pointer;
+    display: grid; place-items: center; font-family: 'Inter', system-ui, sans-serif;
+    -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  }
+  .cine-x:hover { background: rgba(12,8,26,.85); }
+  #thanks {
+    position: fixed; inset: 0; z-index: 310; background: #fff; color: #14102a;
+    display: grid; place-items: center; text-align: center; padding: 24px;
+    opacity: 0; visibility: hidden; transition: opacity .8s ease .1s, visibility 0s linear .95s;
+  }
+  #thanks.on { opacity: 1; visibility: visible; transition: opacity .8s ease .1s; }
+  .ty-thanks { font-family: 'Cormorant Garamond', serif; font-weight: 600; font-size: clamp(28px, 5vw, 48px); line-height: 1.15; }
+  .ty-with { font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: clamp(18px, 2.8vw, 27px); color: #6b6353; margin-top: 10px; }
+  .ty-rule { border: 0; width: 54px; height: 1px; background: #c9a24d; margin: 18px auto 0; }
+  .ty-names { list-style: none; margin: 22px 0 0; padding: 0; font-family: 'Cairo', sans-serif; font-weight: 600; font-size: clamp(17px, 2.6vw, 24px); line-height: 1.9; }
+  .ty-cta { margin-top: 32px; }
+  .cta.light { background: #14102a; border-color: #14102a; color: #fff; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .cta.light:hover { background: #241d4d; }
+  .cta.light .cta-circle { background: #c9a24d; color: #14102a; }
+  #thanks .ty-box > * { opacity: 0; transform: translateY(12px); }
+  #thanks.on .ty-box > * { opacity: 1; transform: none; transition: opacity .8s ease, transform .8s cubic-bezier(.5,.05,.2,1); }
+  #thanks.on .ty-box > *:nth-child(1) { transition-delay: .25s; }
+  #thanks.on .ty-box > *:nth-child(2) { transition-delay: .45s; }
+  #thanks.on .ty-box > *:nth-child(3) { transition-delay: .6s; }
+  #thanks.on .ty-box > *:nth-child(4) { transition-delay: .85s; }
+  #thanks.on .ty-box > *:nth-child(5) { transition-delay: 1.15s; }
   .intro.mini { top: 70px; }
 
   /* Arabic: right-to-left text, Cairo, no letter-spacing; the scene itself is never mirrored */
@@ -362,6 +404,36 @@
         <h1 id="dname"></h1>
         <p id="dsub" dir="rtl" lang="ar"></p>
       </div>
+    </div>
+  </div>
+
+  <div id="cinema" aria-hidden="true">
+    <video id="film" playsinline webkit-playsinline preload="metadata" src="WhatsApp%20Video%202026-11-28%20at%2011.28.20%20PM.mp4"></video>
+    <div class="cine-load" aria-hidden="true"><span></span></div>
+    <button class="cine-x" id="cineClose" type="button" aria-label="Close">&times;</button>
+  </div>
+
+  <div id="thanks" aria-hidden="true">
+    <div class="ty-box">
+      <p class="ty-thanks">Ευχαριστούμε που παρακολουθήσατε</p>
+      <p class="ty-with">Μαζί σας ήταν έξι κυρίες</p>
+      <hr class="ty-rule">
+      <ul class="ty-names" dir="rtl" lang="ar">
+        <li>فاطمة الزهراء محمد</li>
+        <li>فاطمة مدحت</li>
+        <li>هنا عثمان</li>
+        <li>رودينا عمرو</li>
+        <li>بتول أحمد عبد الصمد</li>
+        <li>بسمة أسامة</li>
+      </ul>
+      <button class="cta light ty-cta" type="button" id="enterBtn">
+        <span class="cta-circle">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M12 4v13m0 0l-5-5m5 5l5-5" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <span class="cta-label" data-i18n="cta">Γνωρίστε την οικογένεια</span>
+      </button>
     </div>
   </div>
 
@@ -783,10 +855,41 @@ document.querySelectorAll('.lang-wrap').forEach(w => {
 document.addEventListener('click', closeMenus);
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeMenus(); }, true);
 
-ctaBtn.addEventListener('click', () => {
+/* ---------- cinema: the CTA plays the family video full-screen, then a thank-you card ---------- */
+const cinema = document.getElementById('cinema');
+const film = document.getElementById('film');
+const thanks = document.getElementById('thanks');
+const cineClose = document.getElementById('cineClose');
+const enterBtn = document.getElementById('enterBtn');
+let cineOpen = false;
+function revealScene() {
   stage.classList.add('leaving');
   setTimeout(() => { stage.classList.remove('leaving'); document.querySelector('.intro').classList.add('mini'); document.querySelector('.famtitle').classList.add('gone'); }, 520);
-});
+}
+function fsEnter() { const d = document.documentElement; if (d.requestFullscreen) d.requestFullscreen().catch(() => {}); }
+function fsExit() { if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {}); }
+function openCinema() {
+  if (cineOpen) return; cineOpen = true;
+  closeMenus();
+  cinema.classList.add('on'); cinema.setAttribute('aria-hidden', 'false');
+  fsEnter();
+  try { film.currentTime = 0; } catch (e) {}
+  const pr = film.play();
+  if (pr && pr.catch) pr.catch(() => { cinema.classList.add('playing'); });
+}
+film.addEventListener('playing', () => cinema.classList.add('playing'));
+film.addEventListener('ended', () => { thanks.classList.add('on'); thanks.setAttribute('aria-hidden', 'false'); });
+function closeCinema() {
+  film.pause();
+  cinema.classList.remove('on', 'playing'); cinema.setAttribute('aria-hidden', 'true');
+  thanks.classList.remove('on'); thanks.setAttribute('aria-hidden', 'true');
+  fsExit(); cineOpen = false;
+}
+cineClose.addEventListener('click', (e) => { e.stopPropagation(); closeCinema(); });
+enterBtn.addEventListener('click', () => { closeCinema(); revealScene(); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && cineOpen) closeCinema(); });
+
+ctaBtn.addEventListener('click', openCinema);
 
 applyLang();
 if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
