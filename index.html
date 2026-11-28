@@ -739,10 +739,22 @@ function setLang(l) {
   try { localStorage.setItem('robinsons-lang', l); } catch (e) {}
   applyLang();
 }
+/* keep the open menu fully inside the viewport (any phone width, RTL, landscape) */
+function placeMenu(btn, menu) {
+  menu.style.transform = ''; menu.style.top = ''; menu.style.bottom = '';
+  const vw = document.documentElement.clientWidth, vh = window.innerHeight, pad = 10;
+  let r = menu.getBoundingClientRect();
+  let dx = 0;
+  if (r.right > vw - pad) dx = (vw - pad) - r.right;
+  if (r.left + dx < pad) dx = pad - r.left;
+  if (dx) menu.style.transform = 'translateX(' + dx + 'px)';
+  if (r.bottom > vh - pad) { menu.style.top = 'auto'; menu.style.bottom = 'calc(100% + 8px)'; }
+}
+window.addEventListener('resize', closeMenus);
 function closeMenus() { document.querySelectorAll('.lang-menu').forEach(m => { m.hidden = true; }); document.querySelectorAll('[data-lang-btn]').forEach(b => b.setAttribute('aria-expanded', 'false')); }
 document.querySelectorAll('.lang-wrap').forEach(w => {
   const btn = w.querySelector('[data-lang-btn]'), menu = w.querySelector('.lang-menu');
-  btn.addEventListener('click', (e) => { e.stopPropagation(); const open = menu.hidden; closeMenus(); menu.hidden = !open; btn.setAttribute('aria-expanded', String(open)); });
+  btn.addEventListener('click', (e) => { e.stopPropagation(); const open = menu.hidden; closeMenus(); menu.hidden = !open; btn.setAttribute('aria-expanded', String(open)); if (open) placeMenu(btn, menu); });
   menu.querySelectorAll('button').forEach(b => b.addEventListener('click', (e) => { e.stopPropagation(); setLang(b.dataset.l); closeMenus(); }));
 });
 document.addEventListener('click', closeMenus);
