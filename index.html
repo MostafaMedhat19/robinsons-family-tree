@@ -872,10 +872,11 @@ function openCinema() {
   if (cineOpen) return; cineOpen = true;
   closeMenus();
   cinema.classList.add('on'); cinema.setAttribute('aria-hidden', 'false');
+  film.controls = false;
   fsEnter();
   try { film.currentTime = 0; } catch (e) {}
   const pr = film.play();
-  if (pr && pr.catch) pr.catch(() => { cinema.classList.add('playing'); });
+  if (pr && pr.catch) pr.catch(() => { cinema.classList.add('playing'); film.controls = true; });
 }
 film.addEventListener('playing', () => cinema.classList.add('playing'));
 film.addEventListener('ended', () => { thanks.classList.add('on'); thanks.setAttribute('aria-hidden', 'false'); });
