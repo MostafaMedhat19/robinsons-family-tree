@@ -36,13 +36,8 @@
   }
   #stage.leaving { opacity: 0; transform: scale(.965); pointer-events: none; }
   #scenewrap { position: absolute; inset: 0; }
-  #bgblur { position: absolute; inset: -30px; width: calc(100% + 60px); height: calc(100% + 60px); object-fit: cover; object-position: center 45%;
-    filter: blur(14px) brightness(.62) saturate(1.05); display: none; }
   #scene { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: hidden; }
   #bg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: fill; z-index: 1; }
-  .band #bgblur { display: block; }
-  .band #bg { -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 16%); mask-image: linear-gradient(180deg, transparent 0, #000 16%); }
-  .band #scrim { display: none; }
   #scrim { position: absolute; inset: 0; z-index: 2; pointer-events: none;
     background: linear-gradient(180deg, rgba(10,6,24,.30) 0%, rgba(10,6,24,0) 26%, rgba(10,6,24,0) 72%, rgba(10,6,24,.16) 100%); }
 
@@ -193,6 +188,7 @@
   #flyer.anim { transition: top .65s cubic-bezier(.55,.06,.2,1), left .65s cubic-bezier(.55,.06,.2,1),
                 width .65s cubic-bezier(.55,.06,.2,1), height .65s cubic-bezier(.55,.06,.2,1), opacity .25s ease; }
 
+  .mobile #scrim { background: linear-gradient(180deg, rgba(10,6,24,.82) 0%, rgba(10,6,24,.66) 18%, rgba(10,6,24,.32) 38%, rgba(10,6,24,0) 54%, rgba(10,6,24,0) 80%, rgba(10,6,24,.22) 100%); }
   @media (max-width: 760px) {
     .intro { top: clamp(64px, 10vh, 96px); max-width: 84vw; }
     .foot, .scene-foot { display: none; }
@@ -220,7 +216,7 @@
   <div id="loader"><div><div class="ld-brand">Ρίζες.</div><div class="ld-bar"><span></span></div></div></div>
   <div id="stage">
     <div id="scenewrap">
-     <img id="bgblur" alt="" aria-hidden="true">
+     
      <div id="scene">
       <img id="bg" src="https://wsrv.nl/?url=https%3A%2F%2Fmostafamedhat19.github.io%2Frobinsons-family-tree%2FGrand%2520Robinson%2520Entrance%2520Staircase.png&amp;w=1920&amp;output=webp&amp;q=85"
            data-orig="Grand%20Robinson%20Entrance%20Staircase.png"
@@ -328,42 +324,59 @@ let flying = false;
 const VISIBLE = PEOPLE.filter(p => !p.missing);
 const RENDERED = VISIBLE.filter(p => !p.sharesImg);   /* one img per shared asset */
 
-/* ---------- scene geometry ----------
-   wide screens: the backdrop fills the stage (as before).
-   tall/narrow screens (phones in portrait): the backdrop is shown undistorted as a band cropped to the
-   staircase (WX0..WX1 of its width, WY0..1 of its height), bottom-anchored over a blurred copy of itself,
-   so every character is as large as the screen width allows. */
-const WX0 = 0.16, WX1 = 0.765, WY0 = 0.18;
+/* ---------- scene geometry: ONE container, ONE coordinate system ----------
+   The scene is the full stage. Backdrop and characters live in it together; a character is placed by
+   (x, base, h) and its feet land on a stair tread.
+   - desktop / landscape: coordinates are % of the (stretched) backdrop, exactly as before.
+   - portrait phones: the backdrop covers the whole screen undistorted (cropped around the door), and a
+     dedicated MOBILE layout re-seats the family on the visible treads, bigger, back rows smaller.
+     mx = fraction of screen width, mbase = tread (% of backdrop height from its bottom), mh = % of backdrop height. */
+const MOB = {
+  tallulah: { mx: .17, mbase: 1.3,  mh: 28, mz: 10 },
+  wilbur:   { mx: .50, mbase: 1.3,  mh: 31, mz: 11 },
+  laszlo:   { mx: .84, mbase: 1.3,  mh: 29, mz: 10 },
+  lewis:    { mx: .31, mbase: 9.2,  mh: 28, mz: 8 },
+  franny:   { mx: .69, mbase: 9.2,  mh: 28, mz: 8 },
+  art:      { mx: .13, mbase: 16.2, mh: 25, mz: 6 },
+  gaston:   { mx: .87, mbase: 16.2, mh: 25, mz: 6 },
+  billie:   { mx: .22, mbase: 24.8, mh: 21, mz: 4 },
+  fritz:    { mx: .53, mbase: 24.8, mh: 23, mz: 3 },
+  petunia:  { mx: .53, mbase: 24.8, mh: 23, mz: 4 },
+  bud:      { mx: .34, mbase: 29.5, mh: 19, mz: 2 },
+  lucille:  { mx: .62, mbase: 29.5, mh: 18, mz: 2 },
+  joe:      { mx: .80, mbase: 27.2, mh: 18, mz: 3 }
+};
 let bandMode = false, bgW = 1, bgH = 1, bgOx = 0;
+function geomOf(p) {
+  if (bandMode) { const m = MOB[p.id]; return { x: m.mx * scene.clientWidth, base: m.mbase / 100 * bgH, h: m.mh / 100 * bgH, z: m.mz }; }
+  return { x: bgOx + p.x / 100 * bgW, base: p.base / 100 * bgH, h: p.h / 100 * bgH * sizeScale(), z: p.z };
+}
 function layoutScene() {
   const vw = window.innerWidth, vh = stage.clientHeight || window.innerHeight;
   bandMode = vw / vh < 1.15;
-  stage.classList.toggle('band', bandMode);
-  if (bandMode) {
-    const W = vw;
-    bgW = W / (WX1 - WX0); bgH = bgW * BG_H / BG_W; bgOx = -WX0 * bgW;
-    const Hb = Math.min(bgH * (1 - WY0), vh * 0.82);
-    scene.style.left = '0px'; scene.style.width = W + 'px';
-    scene.style.height = Hb + 'px'; scene.style.top = (vh - Hb) + 'px';
+  stage.classList.toggle('mobile', bandMode);
+  scene.style.cssText = '';
+  if (bandMode) {            /* backdrop covers the screen, centred on the door */
+    bgH = vh; bgW = vh * BG_W / BG_H;
+    if (bgW < vw) { bgW = vw; bgH = vw * BG_H / BG_W; }
+    bgOx = (vw - bgW) / 2;
     bgEl.style.width = bgW + 'px'; bgEl.style.height = bgH + 'px';
-    bgEl.style.left = bgOx + 'px'; bgEl.style.top = (-(bgH - Hb)) + 'px';
+    bgEl.style.left = bgOx + 'px'; bgEl.style.top = (vh - bgH) + 'px';
   } else {
-    scene.style.left = '0px'; scene.style.top = '0px'; scene.style.width = '100%'; scene.style.height = '100%';
     bgEl.style.width = '100%'; bgEl.style.height = '100%'; bgEl.style.left = '0px'; bgEl.style.top = '0px';
     bgW = scene.clientWidth; bgH = scene.clientHeight; bgOx = 0;
   }
   layoutChars();
 }
 function sizeScale() {
-  if (bandMode) return 1;
   const sw = scene.clientWidth, sh = scene.clientHeight;
   return Math.min(1, Math.sqrt((sw / sh) / (BG_W / BG_H)));
 }
 function charBox(p) {
+  const g = geomOf(p);
   const ar = NATURAL_AR[p.id] || DEFAULT_AR;
-  const hPx = p.h / 100 * bgH * sizeScale();
-  const wPx = hPx * ar;
-  return { w: wPx, h: hPx, left: bgOx + (p.x / 100 * bgW) - wPx / 2, bottom: p.base / 100 * bgH };
+  const wPx = g.h * ar;
+  return { w: wPx, h: g.h, left: g.x - wPx / 2, bottom: g.base, z: g.z };
 }
 /* ---------- stage images: display-size derivatives, originals as fallback ---------- */
 const FAST_H = 760;
@@ -372,7 +385,6 @@ function fastSrc(src) {
   return 'https://wsrv.nl/?url=' + encodeURIComponent(abs) + '&h=' + FAST_H + '&output=webp&q=82&we';
 }
 const loaderEl = document.getElementById('loader');
-const blurEl = document.getElementById('bgblur');
 let pending = 1, settled = false;
 function settle() {
   pending--;
@@ -380,9 +392,9 @@ function settle() {
 }
 setTimeout(() => { if (!settled) { settled = true; loaderEl.classList.add('done'); } }, 6000);
 const bgEl = document.getElementById('bg');
-bgEl.addEventListener('load', () => { blurEl.src = bgEl.currentSrc || bgEl.src; settle(); });
+bgEl.addEventListener('load', () => { settle(); });
 bgEl.addEventListener('error', () => { bgEl.src = bgEl.dataset.orig; settle(); });
-if (bgEl.complete && bgEl.naturalWidth) { blurEl.src = bgEl.currentSrc || bgEl.src; settle(); }
+if (bgEl.complete && bgEl.naturalWidth) { settle(); }
 
 const charEls = {}, hotspots = {};
 RENDERED.forEach(p => {
@@ -408,7 +420,7 @@ function layoutChars() {
     const c = charEls[p.id];
     c.style.width = b.w + 'px'; c.style.height = b.h + 'px';
     c.style.left = b.left + 'px'; c.style.bottom = b.bottom + 'px';
-    c.style.zIndex = p.z;
+    c.style.zIndex = b.z;
   });
   VISIBLE.forEach(p => {
     const b = hotspotBox(p);
@@ -416,7 +428,7 @@ function layoutChars() {
     if (!el) return;
     el.style.left = b.left + 'px'; el.style.top = b.top + 'px';
     el.style.width = b.w + 'px'; el.style.height = b.h + 'px';
-    el.style.zIndex = 10 + p.z;
+    el.style.zIndex = 10 + b.z;
   });
 }
 function hotspotBox(p) {
@@ -424,7 +436,7 @@ function hotspotBox(p) {
   const b = charBox(owner);
   const r = p.subRect || { x: 0, y: 0, w: 1, h: 1 };
   const sh = scene.clientHeight;
-  const box = { left: b.left + r.x * b.w, top: (sh - b.bottom - b.h) + r.y * b.h, w: r.w * b.w, h: r.h * b.h };
+  const box = { left: b.left + r.x * b.w, top: (sh - b.bottom - b.h) + r.y * b.h, w: r.w * b.w, h: r.h * b.h, z: geomOf(p).z };
   return box;
 }
 
@@ -490,7 +502,7 @@ function pickAt(cx, cy) {
     return x >= b.left && x <= b.left + b.w && y >= b.top && y <= b.top + b.h;
   });
   if (!cands.length) return null;
-  cands.sort((a, b) => (10 + b.z) - (10 + a.z));
+  cands.sort((a, b) => hotspotBox(b).z - hotspotBox(a).z);
   const solid = cands.filter(p => alphaHit(p, null, x, y));
   return (solid[0] || cands[0]) || null;
 }
