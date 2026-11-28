@@ -78,7 +78,23 @@
   .brand svg { width: 26px; height: 26px; }
   .brand span { font-family: 'Cormorant Garamond', serif; font-size: 22px; font-weight: 600; letter-spacing: .02em; }
   .navlink { color: rgba(255,255,255,.92); text-decoration: none; font-size: 13.5px; letter-spacing: .14em; text-transform: uppercase; }
-  .navlink:hover { color: #fff; }
+  .navlink:hover { color: #fff; text-decoration: underline; text-underline-offset: 4px; }
+
+  /* ---------- family title in the hero empty space ---------- */
+  .famtitle {
+    position: absolute; z-index: 20; pointer-events: none;
+    top: calc(16% + 34px);
+    inset-inline-end: clamp(20px, 4.5vw, 60px);
+    max-width: min(42vw, 620px);
+    font-family: 'Cormorant Garamond', serif; font-weight: 600;
+    font-size: clamp(30px, 4vw, 56px); line-height: 1.08;
+    text-align: start; color: #fff;
+    text-shadow: 0 2px 14px rgba(10,6,24,.6);
+    transition: opacity .5s ease, transform .55s cubic-bezier(.5,.05,.2,1);
+  }
+  #stage.leaving .famtitle { opacity: 0; transform: translateY(-14px); }
+  .famtitle.gone { display: none; }
+  html[lang="ar"] .famtitle { font-family: 'Cairo', sans-serif; font-style: normal; }
 
   /* ---------- intro ---------- */
   .intro {
@@ -240,7 +256,8 @@
   @media (max-width: 760px) {
     .intro { top: clamp(64px, 10vh, 96px); max-width: 84vw; }
     .foot, .scene-foot { display: none; }
-    .navlink { font-size: 11.5px; letter-spacing: .1em; }
+    .navlink { font-size: 10px; letter-spacing: .04em; }
+    .famtitle { top: calc(clamp(64px, 10vh, 96px) + 46px); inset-inline-end: 14px; max-width: 50vw; font-size: clamp(24px, 7.6vw, 34px); }
     .brand span { font-size: 20px; }
     .cta { padding-right: 18px; }
     .cta-row { gap: 10px; }
@@ -253,6 +270,7 @@
   }
   @media (max-height: 500px) and (orientation: landscape) {
     .intro { top: 62px; max-width: 46vw; }
+    .famtitle { top: calc(62px + 24px); max-width: 38vw; font-size: clamp(20px, 7vh, 32px); }
     .eyebrow { margin-bottom: 6px; } .rule { margin: 10px 0; } .cta-row { margin-top: 12px; } .foot { display: none; }
     .title { font-size: 40px; } .subtitle { font-size: 20px; }
     .d-stage { padding: 62px 40px 16px; gap: 40px; }
@@ -283,7 +301,7 @@
         </svg>
         <span data-i18n="brand">Ρίζες.</span>
       </a>
-      <nav><a class="navlink" href="#" data-i18n="subtitle">Η οικογένειά μας</a></nav>
+      <nav><a class="navlink" href="https://wa.me/201101099035" target="_blank" rel="noopener" data-i18n="credit">Ανάπτυξη: Mostafa Medhat</a></nav>
     </header>
 
     <main class="intro">
@@ -312,6 +330,8 @@
       </div>
       <p class="foot" data-i18n="foot">Η ιστορία μας αρχίζει εδώ.</p>
     </main>
+
+    <p class="famtitle" data-i18n="famTitle">Η οικογένεια Ρόμπινσον</p>
 
     <div class="scene-foot">
       <span data-i18n="sceneFoot">Η ΙΣΤΟΡΙΑ ΜΑΣ ΑΡΧΙΖΕΙ ΕΔΩ</span>
@@ -695,12 +715,15 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && current 
 const I18N = {
   el: { brand: 'Ρίζες.', subtitle: 'Η οικογένειά μας', eyebrow: 'ΕΝΑ ΤΑΞΙΔΙ ΣΤΙΣ ΓΕΝΙΕΣ', tagline: 'Δεκατρία πρόσωπα. Μια ιστορία.',
         cta: 'Γνωρίστε την οικογένεια', foot: 'Η ιστορία μας αρχίζει εδώ.', sceneFoot: 'Η ΙΣΤΟΡΙΑ ΜΑΣ ΑΡΧΙΖΕΙ ΕΔΩ', family: 'ΡΟΜΠΙΝΣΟΝ',
+        famTitle: 'Η οικογένεια Ρόμπινσον', credit: 'Ανάπτυξη: Mostafa Medhat',
         back: 'Επιστροφή', title: 'Ρίζες · Η οικογένειά μας', dialog: 'Λεπτομέρειες μέλους', lang: 'Γλώσσα' },
   ar: { brand: 'جذور.', subtitle: 'عائلتنا', eyebrow: 'رحلة عبر الأجيال', tagline: 'ثلاثة عشر شخصًا. حكاية واحدة.',
         cta: 'تعرّف على العائلة', foot: 'حكايتنا تبدأ هنا.', sceneFoot: 'حكايتنا تبدأ هنا', family: 'عائلة روبنسون',
+        famTitle: 'عائلة روبنسون', credit: 'تطوير بواسطة مصطفى مدحت',
         back: 'رجوع', title: 'جذور · عائلتنا', dialog: 'تفاصيل الفرد', lang: 'اللغة' },
   en: { brand: 'Roots.', subtitle: 'Our family', eyebrow: 'A JOURNEY THROUGH GENERATIONS', tagline: 'Thirteen people. One story.',
         cta: 'Meet the family', foot: 'Our story begins here.', sceneFoot: 'OUR STORY BEGINS HERE', family: 'THE ROBINSONS',
+        famTitle: 'The Robinson Family', credit: 'Developed by Mostafa Medhat',
         back: 'Back', title: 'Roots · Our family', dialog: 'Family member details', lang: 'Language' }
 };
 /* relationship titles, keyed by the Greek title already used on the site */
@@ -762,7 +785,7 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeMenus
 
 ctaBtn.addEventListener('click', () => {
   stage.classList.add('leaving');
-  setTimeout(() => { stage.classList.remove('leaving'); document.querySelector('.intro').classList.add('mini'); }, 520);
+  setTimeout(() => { stage.classList.remove('leaving'); document.querySelector('.intro').classList.add('mini'); document.querySelector('.famtitle').classList.add('gone'); }, 520);
 });
 
 applyLang();
