@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title data-title>Ρίζες · Η οικογένειά μας</title>
 <meta name="description" content="Ρίζες — Η οικογένειά μας. Δεκατρία πρόσωπα. Μια ιστορία.">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🌿</text></svg>">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2064%2064%27%3E%3Crect%20width=%2764%27%20height=%2764%27%20rx=%2716%27%20fill=%27%23241d4d%27/%3E%3Cpath%20d=%27M10%2031%2032%2011l22%2020z%27%20fill=%27%23c9a24d%27%20stroke=%27%2314102a%27%20stroke-width=%273%27%20stroke-linejoin=%27round%27/%3E%3Crect%20x=%2716%27%20y=%2730%27%20width=%2732%27%20height=%2723%27%20rx=%273%27%20fill=%27%23fff4dc%27%20stroke=%27%2314102a%27%20stroke-width=%273%27/%3E%3Ccircle%20cx=%2726%27%20cy=%2740%27%20r=%272.6%27%20fill=%27%2314102a%27/%3E%3Ccircle%20cx=%2738%27%20cy=%2740%27%20r=%272.6%27%20fill=%27%2314102a%27/%3E%3Cpath%20d=%27M25%2046q7%206%2014%200%27%20fill=%27none%27%20stroke=%27%2314102a%27%20stroke-width=%272.6%27%20stroke-linecap=%27round%27/%3E%3Ccircle%20cx=%2722%27%20cy=%2745%27%20r=%272%27%20fill=%27%23ff9aa8%27/%3E%3Ccircle%20cx=%2742%27%20cy=%2745%27%20r=%272%27%20fill=%27%23ff9aa8%27/%3E%3C/svg%3E"><text y=%22.9em%22 font-size=%2290%22>🌿</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&family=Inter:wght@300;400;500&family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
@@ -121,10 +121,12 @@
   .cta:hover { background: rgba(12,8,26,.75); transform: translateY(-2px); }
   .cta-circle {
     width: 34px; height: 34px; border-radius: 50%;
-    background: #fff; color: #14102a;
+    background: rgba(255,255,255,.08); color: #fff;
+    border: 1px solid rgba(255,255,255,.45);
     display: grid; place-items: center;
   }
   .cta-circle svg { width: 16px; height: 16px; }
+  #ctaBtn .cta-circle svg { fill: currentColor; stroke: none; margin-left: 2px; }
   .foot { margin-top: 22px; font-size: 12px; letter-spacing: .18em; text-transform: uppercase; color: rgba(255,255,255,.6); }
 
   .scene-foot {
@@ -275,7 +277,7 @@
   .ty-cta { margin-top: 32px; }
   .cta.light { background: #14102a; border-color: #14102a; color: #fff; -webkit-backdrop-filter: none; backdrop-filter: none; }
   .cta.light:hover { background: #241d4d; }
-  .cta.light .cta-circle { background: #c9a24d; color: #14102a; }
+  .cta.light .cta-circle { background: #c9a24d; color: #14102a; border-color: #c9a24d; }
   #thanks .ty-box > * { opacity: 0; transform: translateY(12px); }
   #thanks.on .ty-box > * { opacity: 1; transform: none; transition: opacity .8s ease, transform .8s cubic-bezier(.5,.05,.2,1); }
   #thanks.on .ty-box > *:nth-child(1) { transition-delay: .25s; }
@@ -355,8 +357,8 @@
       <div class="cta-row">
       <button class="cta" type="button" id="ctaBtn">
         <span class="cta-circle">
-          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <path d="M12 4v13m0 0l-5-5m5 5l5-5" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M7 4.5v15a1 1 0 0 0 1.5.86l12-7.5a1 1 0 0 0 0-1.72l-12-7.5A1 1 0 0 0 7 4.5z"/>
           </svg>
         </span>
         <span class="cta-label" data-i18n="cta">Γνωρίστε την οικογένεια</span>
