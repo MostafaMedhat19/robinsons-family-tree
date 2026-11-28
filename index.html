@@ -11,7 +11,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&family=Inter:wght@300;400;500&family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
-  html, body { height: 100%; }
+  html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
   body { font-family: 'Inter', system-ui, sans-serif; color: #fff; background: #f7f3ec; }
 
   /* ================= loader ================= */
@@ -29,13 +29,20 @@
   /* ================= hero stage ================= */
   #stage {
     position: relative;
-    height: 100svh;
+    height: 100svh; height: 100dvh;
     overflow: hidden;
+    background: #14102a;
     transition: opacity .45s ease, transform .55s cubic-bezier(.5,.05,.2,1);
   }
   #stage.leaving { opacity: 0; transform: scale(.965); pointer-events: none; }
-  #scene { position: absolute; inset: 0; }
-  #bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: fill; z-index: 1; }
+  #scenewrap { position: absolute; inset: 0; }
+  #bgblur { position: absolute; inset: -30px; width: calc(100% + 60px); height: calc(100% + 60px); object-fit: cover; object-position: center 45%;
+    filter: blur(14px) brightness(.62) saturate(1.05); display: none; }
+  #scene { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: hidden; }
+  #bg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: fill; z-index: 1; }
+  .band #bgblur { display: block; }
+  .band #bg { -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 16%); mask-image: linear-gradient(180deg, transparent 0, #000 16%); }
+  .band #scrim { display: none; }
   #scrim { position: absolute; inset: 0; z-index: 2; pointer-events: none;
     background: linear-gradient(180deg, rgba(10,6,24,.30) 0%, rgba(10,6,24,0) 26%, rgba(10,6,24,0) 72%, rgba(10,6,24,.16) 100%); }
 
@@ -118,100 +125,110 @@
     pointer-events: none;
   }
 
-  /* ================= white detail section ================= */
+  /* ================= white detail page (full-screen overlay, no scrolling to it) ================= */
   #detail {
-    position: relative;
-    min-height: 100svh;
-    background: #ffffff;
-    color: #14102a;
-    display: flex; flex-direction: column;
+    position: fixed; inset: 0; z-index: 50;
+    background: #ffffff; color: #14102a;
+    opacity: 0; visibility: hidden;
+    overflow-y: auto; -webkit-overflow-scrolling: touch;
+    transition: opacity .5s ease, visibility 0s linear .55s;
   }
+  #detail.open { opacity: 1; visibility: visible; transition: opacity .5s ease; }
   .d-topbar {
+    position: absolute; top: 0; left: 0; right: 0; z-index: 60;
     display: flex; justify-content: space-between; align-items: center;
     padding: clamp(16px, 3vh, 26px) clamp(20px, 2.8vw, 34px);
+    padding-top: max(clamp(16px, 3vh, 26px), env(safe-area-inset-top));
   }
   #back {
     display: inline-flex; align-items: center; gap: 8px;
     color: #14102a; text-decoration: none; font-size: 14px;
-    padding: 8px 14px; border: 1px solid #e4ddd2; border-radius: 999px;
-    transition: background .2s ease;
-    cursor: pointer;
+    padding: 10px 16px; border: 1px solid #e4ddd2; border-radius: 999px;
+    background: #fff; transition: background .2s ease, opacity .4s ease .45s;
+    cursor: pointer; opacity: 0; -webkit-tap-highlight-color: transparent;
   }
+  #detail.open #back { opacity: 1; }
   #back:hover { background: #f4efe7; }
   #back svg { width: 15px; height: 15px; }
   .d-brand { font-family: 'Cormorant Garamond', serif; font-size: 20px; font-weight: 600; color: #14102a; }
-  .d-stage[hidden], .d-empty[hidden] { display: none; }
   .d-stage {
-    flex: 1;
+    min-height: 100%; height: 100%;
     display: flex; align-items: center; justify-content: center;
     gap: clamp(28px, 5vw, 80px);
-    padding: 20px clamp(20px, 4vw, 60px) 60px;
-    flex-wrap: wrap;
+    padding: 70px clamp(20px, 4vw, 60px) 30px;
   }
-  .d-imgwrap {
-    position: relative;
-    width: clamp(240px, 28vw, 420px);
-    height: clamp(300px, 62vh, 520px);
-  }
+  .d-imgwrap { flex: 0 0 auto; position: relative; width: clamp(240px, 32vw, 460px); height: min(72vh, 640px); height: min(72dvh, 640px); }
   .d-imgwrap img {
     position: absolute; inset: 0;
     width: 100%; height: 100%; object-fit: contain; object-position: bottom center;
     filter: drop-shadow(0 18px 30px rgba(20,16,42,.18));
-    opacity: 0; transform: translateY(16px) scale(.96);
-    transition: opacity .45s ease .1s, transform .55s cubic-bezier(.2,.7,.2,1) .1s;
+    opacity: 0; transition: opacity .3s ease;
   }
-  #detail.shown .d-imgwrap img { opacity: 1; transform: none; }
+  #detail.arrived .d-imgwrap img { opacity: 1; }
   .d-text { max-width: 460px; text-align: center; }
+  .d-text > * { opacity: 0; transform: translateY(14px); transition: opacity .55s ease, transform .55s ease; }
+  #detail.open .d-text > * { opacity: 1; transform: none; }
+  #detail.open .gold-line { transition-delay: .38s; }
+  #detail.open #dname { transition-delay: .48s; }
+  #detail.open #dsub { transition-delay: .60s; }
   .gold-line { width: 54px; height: 2px; background: #c9a24d; margin: 0 auto 20px; }
   #dname {
     font-family: 'Cormorant Garamond', serif;
-    font-size: clamp(40px, 4.6vw, 64px); font-weight: 600; line-height: 1.08;
+    font-size: clamp(30px, min(4.6vw, 9vh), 64px); font-weight: 600; line-height: 1.1;
     color: #14102a;
-    opacity: 0; transform: translateY(12px);
-    transition: opacity .5s ease .28s, transform .55s cubic-bezier(.2,.7,.2,1) .28s;
   }
   #dsub {
     font-family: 'Cairo', sans-serif;
-    font-size: clamp(19px, 2vw, 26px); font-weight: 600;
+    font-size: clamp(18px, min(2vw, 4.4vh), 26px); font-weight: 600;
     color: #6b6455; margin-top: 14px;
-    opacity: 0; transform: translateY(12px);
-    transition: opacity .5s ease .42s, transform .55s cubic-bezier(.2,.7,.2,1) .42s;
-  }
-  #detail.shown #dname, #detail.shown #dsub { opacity: 1; transform: none; }
-  .d-empty {
-    flex: 1; display: grid; place-items: center;
-    color: #8b8578; font-size: 15px; letter-spacing: .06em;
-    padding-bottom: 80px;
   }
 
   /* ---------- flyer ---------- */
   #flyer {
-    position: fixed; z-index: 90; pointer-events: none;
+    position: fixed; z-index: 70; pointer-events: none;
     object-fit: contain; object-position: bottom center;
-    filter: drop-shadow(0 16px 26px rgba(5,2,14,.35));
-    transition: top .8s cubic-bezier(.45,.05,.2,1), left .8s cubic-bezier(.45,.05,.2,1),
-                width .8s cubic-bezier(.45,.05,.2,1), height .8s cubic-bezier(.45,.05,.2,1),
-                opacity .3s ease;
-    display: none;
+    filter: drop-shadow(0 16px 26px rgba(5,2,14,.3));
+    opacity: 0; will-change: left, top, width, height;
   }
+  #flyer.anim { transition: top .65s cubic-bezier(.55,.06,.2,1), left .65s cubic-bezier(.55,.06,.2,1),
+                width .65s cubic-bezier(.55,.06,.2,1), height .65s cubic-bezier(.55,.06,.2,1), opacity .25s ease; }
 
-  @media (max-width: 700px) {
-    .intro { top: 12%; max-width: 82vw; }
-    .d-stage { gap: 10px; padding-bottom: 40px; }
-    .d-imgwrap { width: min(66vw, 340px); height: 44vh; }
+  @media (max-width: 760px) {
+    .intro { top: clamp(64px, 10vh, 96px); max-width: 84vw; }
+    .foot, .scene-foot { display: none; }
+    .navlink { font-size: 11.5px; letter-spacing: .1em; }
+    .brand span { font-size: 20px; }
+    .cta { padding-right: 18px; }
+  }
+  @media (max-width: 760px) and (orientation: portrait) {
+    .d-stage { flex-direction: column; justify-content: center; gap: 2.5vh; padding: 84px 22px 28px; }
+    .d-imgwrap { width: min(80vw, 380px); height: 46vh; height: 46dvh; }
+    #dname { font-size: clamp(30px, 8.6vw, 44px); }
+    #dsub { font-size: clamp(18px, 5vw, 22px); }
+  }
+  @media (max-height: 500px) and (orientation: landscape) {
+    .intro { top: 62px; max-width: 46vw; }
+    .eyebrow { margin-bottom: 6px; } .rule { margin: 10px 0; } .cta { margin-top: 12px; } .foot { display: none; }
+    .title { font-size: 40px; } .subtitle { font-size: 20px; }
+    .d-stage { padding: 62px 40px 16px; gap: 40px; }
+    .d-imgwrap { width: 34vw; height: 72vh; height: 72dvh; }
+    .d-text { max-width: 44vw; }
   }
 </style>
 </head>
 <body>
   <div id="loader"><div><div class="ld-brand">Ρίζες.</div><div class="ld-bar"><span></span></div></div></div>
   <div id="stage">
-    <div id="scene">
+    <div id="scenewrap">
+     <img id="bgblur" alt="" aria-hidden="true">
+     <div id="scene">
       <img id="bg" src="https://wsrv.nl/?url=https%3A%2F%2Fmostafamedhat19.github.io%2Frobinsons-family-tree%2FGrand%2520Robinson%2520Entrance%2520Staircase.png&amp;w=1920&amp;output=webp&amp;q=85"
            data-orig="Grand%20Robinson%20Entrance%20Staircase.png"
            fetchpriority="high" decoding="async" alt="Το σπίτι της οικογένειας Ρόμπινσον">
       <div id="scrim"></div>
       <div id="chars"></div>
       <div id="hots"></div>
+     </div>
     </div>
     <header class="topbar">
       <a class="brand" href="#">
@@ -247,7 +264,7 @@
     </div>
   </div>
 
-  <div id="detail" aria-hidden="true">
+  <div id="detail" aria-hidden="true" role="dialog" aria-label="Λεπτομέρειες μέλους">
     <div class="d-topbar">
       <a id="back" href="#" role="button">
         <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M15 5l-7 7 7 7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -255,8 +272,7 @@
       </a>
       <span class="d-brand">Ρίζες.</span>
     </div>
-    <div class="d-empty" id="dempty">Διάλεξε ένα μέλος της οικογένειας από τις σκάλες.</div>
-    <div class="d-stage" id="dstage" hidden>
+    <div class="d-stage" id="dstage">
       <div class="d-imgwrap"><img id="dimg" alt=""></div>
       <div class="d-text">
         <div class="gold-line"></div>
@@ -299,13 +315,12 @@ const scene  = document.getElementById('scene');
 const charsEl = document.getElementById('chars');
 const hotsEl  = document.getElementById('hots');
 const detail = document.getElementById('detail');
-const dstage = document.getElementById('dstage');
-const dempty = document.getElementById('dempty');
 const dimg   = document.getElementById('dimg');
 const dname  = document.getElementById('dname');
 const dsub   = document.getElementById('dsub');
 const back   = document.getElementById('back');
 const flyer  = document.getElementById('flyer');
+flyer.addEventListener('error', () => { const q = current; if (q && flyer.getAttribute('src') !== (q.detailSrc || q.src)) flyer.src = q.detailSrc || q.src; });
 const ctaBtn = document.getElementById('ctaBtn');
 let current = null;
 let flying = false;
@@ -313,24 +328,42 @@ let flying = false;
 const VISIBLE = PEOPLE.filter(p => !p.missing);
 const RENDERED = VISIBLE.filter(p => !p.sharesImg);   /* one img per shared asset */
 
-/* ---------- scene sizing: keep backdrop ratio, cover stage, center ---------- */
+/* ---------- scene geometry ----------
+   wide screens: the backdrop fills the stage (as before).
+   tall/narrow screens (phones in portrait): the backdrop is shown undistorted as a band cropped to the
+   staircase (WX0..WX1 of its width, WY0..1 of its height), bottom-anchored over a blurred copy of itself,
+   so every character is as large as the screen width allows. */
+const WX0 = 0.16, WX1 = 0.765, WY0 = 0.18;
+let bandMode = false, bgW = 1, bgH = 1, bgOx = 0;
 function layoutScene() {
-  /* scene fills the stage exactly; the backdrop squashes to fit so the
-     full composition (crest to bottom step) stays visible on any viewport */
+  const vw = window.innerWidth, vh = stage.clientHeight || window.innerHeight;
+  bandMode = vw / vh < 1.15;
+  stage.classList.toggle('band', bandMode);
+  if (bandMode) {
+    const W = vw;
+    bgW = W / (WX1 - WX0); bgH = bgW * BG_H / BG_W; bgOx = -WX0 * bgW;
+    const Hb = Math.min(bgH * (1 - WY0), vh * 0.82);
+    scene.style.left = '0px'; scene.style.width = W + 'px';
+    scene.style.height = Hb + 'px'; scene.style.top = (vh - Hb) + 'px';
+    bgEl.style.width = bgW + 'px'; bgEl.style.height = bgH + 'px';
+    bgEl.style.left = bgOx + 'px'; bgEl.style.top = (-(bgH - Hb)) + 'px';
+  } else {
+    scene.style.left = '0px'; scene.style.top = '0px'; scene.style.width = '100%'; scene.style.height = '100%';
+    bgEl.style.width = '100%'; bgEl.style.height = '100%'; bgEl.style.left = '0px'; bgEl.style.top = '0px';
+    bgW = scene.clientWidth; bgH = scene.clientHeight; bgOx = 0;
+  }
   layoutChars();
 }
 function sizeScale() {
-  /* heights are % of stage height; on narrow screens that makes characters
-     overlap, so damp by how much narrower the stage is than the mock aspect */
+  if (bandMode) return 1;
   const sw = scene.clientWidth, sh = scene.clientHeight;
   return Math.min(1, Math.sqrt((sw / sh) / (BG_W / BG_H)));
 }
 function charBox(p) {
-  const sw = scene.clientWidth, sh = scene.clientHeight;
   const ar = NATURAL_AR[p.id] || DEFAULT_AR;
-  const hPx = p.h / 100 * sh * sizeScale();
+  const hPx = p.h / 100 * bgH * sizeScale();
   const wPx = hPx * ar;
-  return { w: wPx, h: hPx, left: (p.x / 100 * sw) - wPx / 2, bottom: p.base / 100 * sh };
+  return { w: wPx, h: hPx, left: bgOx + (p.x / 100 * bgW) - wPx / 2, bottom: p.base / 100 * bgH };
 }
 /* ---------- stage images: display-size derivatives, originals as fallback ---------- */
 const FAST_H = 760;
@@ -339,6 +372,7 @@ function fastSrc(src) {
   return 'https://wsrv.nl/?url=' + encodeURIComponent(abs) + '&h=' + FAST_H + '&output=webp&q=82&we';
 }
 const loaderEl = document.getElementById('loader');
+const blurEl = document.getElementById('bgblur');
 let pending = 1, settled = false;
 function settle() {
   pending--;
@@ -346,9 +380,9 @@ function settle() {
 }
 setTimeout(() => { if (!settled) { settled = true; loaderEl.classList.add('done'); } }, 6000);
 const bgEl = document.getElementById('bg');
-bgEl.addEventListener('load', settle);
+bgEl.addEventListener('load', () => { blurEl.src = bgEl.currentSrc || bgEl.src; settle(); });
 bgEl.addEventListener('error', () => { bgEl.src = bgEl.dataset.orig; settle(); });
-if (bgEl.complete && bgEl.naturalWidth) settle();
+if (bgEl.complete && bgEl.naturalWidth) { blurEl.src = bgEl.currentSrc || bgEl.src; settle(); }
 
 const charEls = {}, hotspots = {};
 RENDERED.forEach(p => {
@@ -388,9 +422,10 @@ function layoutChars() {
 function hotspotBox(p) {
   const owner = p.sharesImg ? VISIBLE.find(q => q.id === p.sharesImg) : p;
   const b = charBox(owner);
-  const sh = scene.clientHeight;
   const r = p.subRect || { x: 0, y: 0, w: 1, h: 1 };
-  return { left: b.left + r.x * b.w, top: (sh - b.bottom - b.h) + r.y * b.h, w: r.w * b.w, h: r.h * b.h };
+  const sh = scene.clientHeight;
+  const box = { left: b.left + r.x * b.w, top: (sh - b.bottom - b.h) + r.y * b.h, w: r.w * b.w, h: r.h * b.h };
+  return box;
 }
 
 /* entrance order: back to front */
@@ -404,7 +439,7 @@ VISIBLE.forEach(p => {
   b.className = 'hot';
   b.setAttribute('aria-label', p.greek + ' · ' + p.egy);
   b.innerHTML = '<span class="tag">' + p.egy + '</span>';
-  b.addEventListener('click', () => { if (!flying) openPerson(p); });
+  b.addEventListener('click', () => { if (!flying) goPerson(p); });
   const ownerId = p.sharesImg || p.id;
   b.addEventListener('mouseenter', () => charEls[ownerId].classList.add('lit'));
   b.addEventListener('mouseleave', () => charEls[ownerId].classList.remove('lit'));
@@ -445,7 +480,7 @@ scene.addEventListener('pointermove', (e) => { lastPointer = { x: e.clientX, y: 
 scene.addEventListener('click', (e) => {
   if (flying) return;
   const p = pickAt(e.clientX, e.clientY);
-  if (p) openPerson(p);
+  if (p) goPerson(p);
 });
 function pickAt(cx, cy) {
   const rect = scene.getBoundingClientRect();
@@ -465,66 +500,129 @@ function resolveHover(cx, cy) {
   if (p) charEls[p.sharesImg || p.id].classList.add('lit');
 }
 
-/* ---------- open / close detail ---------- */
-function openPerson(p) {
+/* ---------- open / close detail: a full-screen white page, routed by the URL hash (#/p/<id>) ----------
+   Same behaviour as the Greek family tree: the stage never scrolls, the character flies into a fixed
+   white page, Back / browser back / Esc flies it home, and a refresh keeps you on the same person. */
+const byId = {}; PEOPLE.forEach(p => byId[p.id] = p);
+let lastHot = null;
+function dRect() { return document.querySelector('.d-imgwrap').getBoundingClientRect(); }
+function setRect(el, r) { el.style.left = r.left + 'px'; el.style.top = r.top + 'px'; el.style.width = r.width + 'px'; el.style.height = r.height + 'px'; }
+function startRectOf(p) {
+  /* shared-image figures (Sonia) leave from their own click zone, others from their character */
+  if (p.sharesImg) { const b = hotspots[p.id].getBoundingClientRect(); return b; }
+  return charEls[p.id].querySelector('img').getBoundingClientRect();
+}
+function fillDetail(p) {
+  dimg.onload = null;
+  dimg.src = p.detailSrc || p.src;
+  dimg.alt = p.egy;
+  dname.textContent = p.greek;
+  dsub.textContent = p.egy;
+}
+function openPerson(p, instant) {
+  if (current && current.id === p.id) return;
   current = p;
+  fillDetail(p);
+  detail.scrollTop = 0;
+  detail.setAttribute('aria-hidden', 'false');
+  const ownerId = p.sharesImg || p.id;
+  const srcImg = charEls[ownerId].querySelector('img');
+  if (instant) {                       /* e.g. refresh on #/p/<id>: no flight, straight to the page */
+    stage.classList.add('leaving');
+    detail.classList.add('open', 'arrived');
+    flying = false;
+    back.focus({ preventScroll: true });
+    return;
+  }
+  flying = true;
+  const startR = startRectOf(p), endR = dRect();
+  flyer.classList.remove('anim');
+  flyer.src = fastSrc(p.detailSrc || p.src);
+  setRect(flyer, startR);
+  flyer.style.opacity = 1;
+  flyer.getBoundingClientRect();
+  srcImg.style.visibility = p.sharesImg ? '' : 'hidden';
+  stage.classList.add('leaving');
+  detail.classList.add('open');
+  flyer.classList.add('anim');
+  requestAnimationFrame(() => setRect(flyer, endR));
+  let finished = false;
+  const done = () => {
+    if (finished) return; finished = true;
+    flyer.removeEventListener('transitionend', done);
+    if (current !== p) return;
+    const reveal = () => { detail.classList.add('arrived'); flyer.style.opacity = 0; flying = false; back.focus({ preventScroll: true }); };
+    if (dimg.complete && dimg.naturalWidth) reveal(); else { dimg.onload = reveal; dimg.onerror = reveal; }
+  };
+  flyer.addEventListener('transitionend', done);
+  setTimeout(done, 1000);
+}
+function closePerson() {
+  if (!current) return;
+  const p = current; current = null;
   flying = true;
   const ownerId = p.sharesImg || p.id;
   const srcImg = charEls[ownerId].querySelector('img');
-  const from = srcImg.getBoundingClientRect();
-
-  const dsrc = p.detailSrc || p.src;
-  dimg.src = dsrc;
-  dname.textContent = p.greek;
-  dsub.textContent = p.egy;
-  dempty.hidden = true;
-  dstage.hidden = false;
-  detail.setAttribute('aria-hidden', 'false');
-
-  /* measure the landing spot in document coordinates BEFORE scrolling,
-     then convert to the final viewport position (detail top = max scroll) */
-  const dr = dimg.getBoundingClientRect();
-  const sy = window.scrollY;
-  const detailTop = detail.getBoundingClientRect().top + sy;
-  const target = { top: dr.top + sy - detailTop, left: dr.left, width: dr.width, height: dr.height };
-
-  /* scroll to the white section, character flies down with it */
-  detail.scrollIntoView({ behavior: 'smooth', block: 'start' });
-
-  flyer.src = fastSrc(dsrc);
-  flyer.style.display = 'block';
-  flyer.style.transition = 'none';
-  flyer.style.top = from.top + 'px'; flyer.style.left = from.left + 'px';
-  flyer.style.width = from.width + 'px'; flyer.style.height = from.height + 'px';
-  flyer.style.opacity = '1';
-  srcImg.style.visibility = 'hidden';
-  requestAnimationFrame(() => {
-    requestAnimationFrame(() => {
-      flyer.style.transition = '';
-      flyer.style.top = target.top + 'px'; flyer.style.left = target.left + 'px';
-      flyer.style.width = target.width + 'px'; flyer.style.height = target.height + 'px';
-    });
-  });
-  setTimeout(() => {
-    flyer.style.opacity = '0';
-    detail.classList.add('shown');
-    setTimeout(() => { flyer.style.display = 'none'; srcImg.style.visibility = ''; flying = false; }, 320);
-  }, 950);
-}
-function closeDetail(scrollUp = true) {
-  detail.classList.remove('shown');
+  const wasArrived = detail.classList.contains('arrived');
+  const startR = wasArrived ? dRect() : flyer.getBoundingClientRect();
+  detail.classList.remove('arrived');
+  flyer.classList.remove('anim');
+  flyer.src = fastSrc(p.detailSrc || p.src);
+  setRect(flyer, startR);
+  flyer.style.opacity = 1;
+  flyer.getBoundingClientRect();
+  if (!p.sharesImg) srcImg.style.visibility = 'hidden';
+  detail.classList.remove('open');
   detail.setAttribute('aria-hidden', 'true');
-  if (scrollUp) stage.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  stage.classList.remove('leaving');
+  const endR = startRectOf(p);
+  flyer.classList.add('anim');
+  requestAnimationFrame(() => setRect(flyer, endR));
+  let finished = false;
+  const done = () => {
+    if (finished) return; finished = true;
+    flyer.removeEventListener('transitionend', done);
+    if (current) return;
+    flyer.style.opacity = 0; srcImg.style.visibility = ''; flying = false;
+  };
+  flyer.addEventListener('transitionend', done);
+  setTimeout(done, 1000);
 }
-back.addEventListener('click', (e) => { e.preventDefault(); closeDetail(true); });
+function personFromHash() {
+  const m = location.hash.match(/^#\/p\/([a-z]+)$/);
+  return m && byId[m[1]] ? byId[m[1]] : null;
+}
+function route(instant) {
+  const p = personFromHash();
+  if (p) {
+    if (current && current.id !== p.id) {       /* switched directly between people */
+      const prev = current; current = null;
+      detail.classList.remove('open', 'arrived');
+      flyer.style.opacity = 0; flying = false;
+      charEls[prev.sharesImg || prev.id].querySelector('img').style.visibility = '';
+    }
+    openPerson(p, instant);
+  } else if (current) closePerson();
+}
+function goPerson(p) { location.hash = '#/p/' + p.id; }
+window.addEventListener('hashchange', () => route(false));
+back.addEventListener('click', (e) => {
+  e.preventDefault();
+  if (personFromHash()) location.hash = '';
+});
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && current) back.click(); });
 ctaBtn.addEventListener('click', () => {
   stage.classList.add('leaving');
   setTimeout(() => { stage.classList.remove('leaving'); document.querySelector('.intro').style.display = 'none'; }, 520);
 });
 
-window.addEventListener('resize', layoutScene);
+if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+window.addEventListener('resize', () => { layoutScene(); if (current && !flying) { /* keep layout sane on rotate */ } });
+window.addEventListener('orientationchange', () => setTimeout(layoutScene, 250));
 window.addEventListener('load', layoutScene);
 layoutScene();
+/* refresh / shared link on #/p/<id> opens that person's page directly; anything else stays on the stage */
+if (personFromHash()) route(true); else if (location.hash) history.replaceState(null, '', location.pathname + location.search);
 </script>
 </body>
 </html>
