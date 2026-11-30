@@ -2,6 +2,10 @@
 <html lang="el">
 <head>
 <meta charset="UTF-8">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#14102a">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title data-title>Ρίζες · Η οικογένειά μας</title>
 <meta name="description" content="Ρίζες — Η οικογένειά μας. Δεκατρία πρόσωπα. Μια ιστορία.">
@@ -238,6 +242,15 @@
   .lang-wrap.light .lang-menu { background: #fff; border-color: #e4ddd2; box-shadow: 0 10px 30px rgba(20,16,42,.15); inset-inline-start: auto; inset-inline-end: 0; }
   .lang-wrap.light .lang-menu button { color: #14102a; }
   .lang-wrap.light .lang-menu button:hover, .lang-wrap.light .lang-menu button.on { background: #f4efe7; }
+  /* ---------- install (PWA) ---------- */
+  .pwa-btn { width: 50px; height: 50px; border-radius: 50%; cursor: pointer; background: rgba(12,8,26,.55); border: 1px solid rgba(201,162,77,.7); color: #c9a24d;
+    -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); display: grid; place-items: center; -webkit-tap-highlight-color: transparent; transition: background .25s ease, transform .25s ease; }
+  .pwa-btn:hover { background: rgba(12,8,26,.75); transform: translateY(-2px); }
+  .pwa-btn svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .pwa-btn[hidden], .pwa-hint[hidden], .pwa-hint .ios[hidden] { display: none; }
+  .pwa-hint { margin-top: 12px; width: fit-content; max-width: min(340px, 100%); padding: 9px 14px; border-radius: 16px; background: rgba(12,8,26,.55); border: 1px solid rgba(255,255,255,.2); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); font-size: 12.5px; line-height: 1.5; color: rgba(255,255,255,.92); letter-spacing: .02em; text-shadow: none; }
+  .pwa-hint .ios { display: block; margin-top: 4px; color: #c9a24d; }
+  html[lang="ar"] .pwa-hint { font-family: 'Cairo', sans-serif; letter-spacing: 0; }
   .d-right { display: inline-flex; align-items: center; gap: 14px; }
   .intro.mini > *:not(.cta-row) { display: none; }
   .intro.mini .cta { display: none; }
@@ -369,7 +382,9 @@
           <button type="button" role="menuitem" data-l="en"><b>EN</b> English</button>
         </div>
       </div>
+      <button class="pwa-btn" type="button" id="pwaBtn" hidden data-i18n-aria="pwaBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 19h14"/></svg></button>
       </div>
+      <p class="pwa-hint" id="pwaHint" hidden><span data-i18n="pwaHint">Εγκατάσταση για χρήση χωρίς internet</span><span class="ios" id="pwaIos" hidden data-i18n="pwaIos">Πατήστε Κοινοποίηση και μετά «Προσθήκη στην Αρχική οθόνη».</span></p>
       <p class="foot" data-i18n="foot">Η ιστορία μας αρχίζει εδώ.</p>
     </main>
 
@@ -788,15 +803,18 @@ const I18N = {
   el: { brand: 'Ρίζες.', subtitle: 'Η οικογένειά μας', eyebrow: 'ΕΝΑ ΤΑΞΙΔΙ ΣΤΙΣ ΓΕΝΙΕΣ', tagline: 'Δεκατρία πρόσωπα. Μια ιστορία.',
         cta: 'Γνωρίστε την οικογένεια', foot: 'Η ιστορία μας αρχίζει εδώ.', sceneFoot: 'Η ΙΣΤΟΡΙΑ ΜΑΣ ΑΡΧΙΖΕΙ ΕΔΩ', family: 'ΡΟΜΠΙΝΣΟΝ',
         famTitle: 'Η οικογένεια Ρόμπινσον', credit: 'Ανάπτυξη: Mostafa Medhat',
-        back: 'Επιστροφή', title: 'Ρίζες · Η οικογένειά μας', dialog: 'Λεπτομέρειες μέλους', lang: 'Γλώσσα' },
+        back: 'Επιστροφή', title: 'Ρίζες · Η οικογένειά μας', dialog: 'Λεπτομέρειες μέλους', lang: 'Γλώσσα',
+        pwaBtn: 'Εγκατάσταση εφαρμογής', pwaHint: 'Εγκαταστήστε την εφαρμογή για να τη χρησιμοποιείτε χωρίς internet.', pwaIos: 'Πατήστε Κοινοποίηση και μετά «Προσθήκη στην Αρχική οθόνη».' },
   ar: { brand: 'جذور.', subtitle: 'عائلتنا', eyebrow: 'رحلة عبر الأجيال', tagline: 'ثلاثة عشر شخصًا. حكاية واحدة.',
         cta: 'تعرّف على العائلة', foot: 'حكايتنا تبدأ هنا.', sceneFoot: 'حكايتنا تبدأ هنا', family: 'عائلة روبنسون',
         famTitle: 'عائلة روبنسون', credit: 'تطوير بواسطة مصطفى مدحت',
-        back: 'رجوع', title: 'جذور · عائلتنا', dialog: 'تفاصيل الفرد', lang: 'اللغة' },
+        back: 'رجوع', title: 'جذور · عائلتنا', dialog: 'تفاصيل الفرد', lang: 'اللغة',
+        pwaBtn: 'تثبيت التطبيق', pwaHint: 'ثبّت التطبيق عشان تقدر تستخدمه بدون إنترنت.', pwaIos: 'اضغط مشاركة ثم «إضافة إلى الشاشة الرئيسية».' },
   en: { brand: 'Roots.', subtitle: 'Our family', eyebrow: 'A JOURNEY THROUGH GENERATIONS', tagline: 'Thirteen people. One story.',
         cta: 'Meet the family', foot: 'Our story begins here.', sceneFoot: 'OUR STORY BEGINS HERE', family: 'THE ROBINSONS',
         famTitle: 'The Robinson Family', credit: 'Developed by Mostafa Medhat',
-        back: 'Back', title: 'Roots · Our family', dialog: 'Family member details', lang: 'Language' }
+        back: 'Back', title: 'Roots · Our family', dialog: 'Family member details', lang: 'Language',
+        pwaBtn: 'Install app', pwaHint: 'Install the app to use it without internet.', pwaIos: 'Tap Share, then "Add to Home Screen".' }
 };
 /* relationship titles, keyed by the Greek title already used on the site */
 const REL = {
@@ -819,6 +837,7 @@ function applyLang() {
   de.lang = LANG; de.dir = LANG === 'ar' ? 'rtl' : 'ltr';
   document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t[el.dataset.i18n]; });
   document.title = t.title;
+  document.querySelectorAll('[data-i18n-aria]').forEach(el => el.setAttribute('aria-label', t[el.dataset.i18nAria]));
   document.querySelectorAll('[data-lang-code]').forEach(el => { el.textContent = LANG.toUpperCase(); });
   document.querySelectorAll('[data-lang-btn]').forEach(el => el.setAttribute('aria-label', t.lang));
   document.querySelectorAll('.lang-menu button').forEach(b => b.classList.toggle('on', b.dataset.l === LANG));
@@ -902,5 +921,23 @@ layoutScene();
 if (personFromHash()) route(true); else if (location.hash) history.replaceState(null, '', location.pathname + location.search);
 </script>
 <script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){addEventListener('load',()=>navigator.serviceWorker.register('sw.js'));}</script>
+<script>
+/* PWA install: native prompt where available, Add-to-Home-Screen hint on iOS */
+(function () {
+  const btn = document.getElementById('pwaBtn'), hint = document.getElementById('pwaHint'), ios = document.getElementById('pwaIos');
+  const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  if (standalone) return;
+  let dp = null;
+  const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  function show() { btn.hidden = false; hint.hidden = false; }
+  window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); dp = e; show(); });
+  window.addEventListener('appinstalled', () => { btn.hidden = true; hint.hidden = true; dp = null; });
+  if (isIOS) show();
+  btn.addEventListener('click', async () => {
+    if (dp) { dp.prompt(); try { await dp.userChoice; } catch (e) {} dp = null; btn.hidden = true; hint.hidden = true; }
+    else if (isIOS) { ios.hidden = !ios.hidden; }
+  });
+})();
+</script>
 </body>
 </html>
