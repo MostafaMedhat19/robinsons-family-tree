@@ -6,9 +6,7 @@
 <title data-title>Ρίζες · Η οικογένειά μας</title>
 <meta name="description" content="Ρίζες — Η οικογένειά μας. Δεκατρία πρόσωπα. Μια ιστορία.">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2064%2064%27%3E%3Crect%20width=%2764%27%20height=%2764%27%20rx=%2716%27%20fill=%27%23241d4d%27/%3E%3Cpath%20d=%27M10%2031%2032%2011l22%2020z%27%20fill=%27%23c9a24d%27%20stroke=%27%2314102a%27%20stroke-width=%273%27%20stroke-linejoin=%27round%27/%3E%3Crect%20x=%2716%27%20y=%2730%27%20width=%2732%27%20height=%2723%27%20rx=%273%27%20fill=%27%23fff4dc%27%20stroke=%27%2314102a%27%20stroke-width=%273%27/%3E%3Ccircle%20cx=%2726%27%20cy=%2740%27%20r=%272.6%27%20fill=%27%2314102a%27/%3E%3Ccircle%20cx=%2738%27%20cy=%2740%27%20r=%272.6%27%20fill=%27%2314102a%27/%3E%3Cpath%20d=%27M25%2046q7%206%2014%200%27%20fill=%27none%27%20stroke=%27%2314102a%27%20stroke-width=%272.6%27%20stroke-linecap=%27round%27/%3E%3Ccircle%20cx=%2722%27%20cy=%2745%27%20r=%272%27%20fill=%27%23ff9aa8%27/%3E%3Ccircle%20cx=%2742%27%20cy=%2745%27%20r=%272%27%20fill=%27%23ff9aa8%27/%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&family=Inter:wght@300;400;500&family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="fonts/fonts.css">
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
   html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
@@ -329,7 +327,7 @@
     <div id="scenewrap">
      
      <div id="scene">
-      <img id="bg" src="https://wsrv.nl/?url=https%3A%2F%2Fmostafamedhat19.github.io%2Frobinsons-family-tree%2FGrand%2520Robinson%2520Entrance%2520Staircase.png&amp;w=1920&amp;output=webp&amp;q=85"
+      <img id="bg" src="thumbs/bg.webp"
            data-orig="Grand%20Robinson%20Entrance%20Staircase.png"
            fetchpriority="high" decoding="async" alt="Το σπίτι της οικογένειας Ρόμπινσον">
       <div id="scrim"></div>
@@ -542,8 +540,8 @@ function charBox(p) {
 /* ---------- stage images: display-size derivatives, originals as fallback ---------- */
 const FAST_H = 760;
 function fastSrc(src) {
-  const abs = new URL(src, location.href).href;
-  return 'https://wsrv.nl/?url=' + encodeURIComponent(abs) + '&h=' + FAST_H + '&output=webp&q=82&we';
+  let n = decodeURIComponent(src.split('/').pop().split('?')[0]).replace(/\.png$/i, '').replace(/[^A-Za-z0-9]/g, '_');
+  return 'thumbs/' + n + '.webp';
 }
 const loaderEl = document.getElementById('loader');
 let pending = 1, settled = false;
@@ -903,5 +901,6 @@ layoutScene();
 /* refresh / shared link on #/p/<id> opens that person's page directly; anything else stays on the stage */
 if (personFromHash()) route(true); else if (location.hash) history.replaceState(null, '', location.pathname + location.search);
 </script>
+<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){addEventListener('load',()=>navigator.serviceWorker.register('sw.js'));}</script>
 </body>
 </html>
