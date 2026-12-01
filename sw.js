@@ -1,4 +1,4 @@
-const CACHE = 'robinsons-v2';
+const CACHE = 'robinsons-v3';
 const FILES = [
  "./",
  "index.html",
